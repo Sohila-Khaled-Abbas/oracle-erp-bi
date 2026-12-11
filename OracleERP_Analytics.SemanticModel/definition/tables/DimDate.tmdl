@@ -95,15 +95,9 @@ table DimDate
 		queryGroup: 02_Dimensions
 		source =
 				let
-				    MinDate = Date.StartOfYear(
-				        Date.From(
-				            List.Min({
-				                List.Min(VW_FACT_SALES[ORDER_DATE]),
-				                List.Min(VW_INVENTORY_POSITION[SNAPSHOT_DATE])
-				            })
-				        )
-				    ),
-				    MaxDate = Date.EndOfYear(
+				NonNullMinDates = List.RemoveNulls({List.Min(VW_FACT_SALES[ORDER_DATE]), List.Min(VW_INVENTORY_POSITION[SNAPSHOT_DATE])}),
+				MinDate = Date.StartOfYear(Date.From(if List.IsEmpty(NonNullMinDates) then #date(2025, 1, 1) else List.Min(NonNullMinDates))),
+				MaxDate = Date.EndOfYear(
 				        Date.From(
 				            List.Max({
 				                List.Max(VW_FACT_SALES[ORDER_DATE]),

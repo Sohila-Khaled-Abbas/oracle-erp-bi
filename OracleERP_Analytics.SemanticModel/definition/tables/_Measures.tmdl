@@ -80,24 +80,15 @@ table _Measures
 		formatString: 0
 		lineageTag: df02b02e-9010-41e5-9196-23bc433bc160
 
-	column Placeholder
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 77732f7b-3ac1-47da-a054-d023912953b9
-		summarizeBy: sum
-		sourceColumn: Placeholder
-
-		changedProperty = IsHidden
-
-		annotation SummarizationSetBy = Automatic
-
 	partition _Measures = m
 		mode: import
 		source =
 				let
 				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Placeholder = _t]),
-				  #"Changed column type" = Table.TransformColumnTypes(Source, {{"Placeholder", Int64.Type}}, "en-US")
+				  #"Changed column type" = Table.TransformColumnTypes(Source, {{"Placeholder", Int64.Type}}, "en-US"),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed column type",{"Placeholder"})
 				in
-				  #"Changed column type"
+				  #"Removed Columns"
+
+	annotation PBI_ResultType = Table
 

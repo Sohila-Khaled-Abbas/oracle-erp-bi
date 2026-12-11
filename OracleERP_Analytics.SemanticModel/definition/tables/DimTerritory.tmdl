@@ -44,19 +44,18 @@ table DimTerritory
 		source =
 				let
 				    Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
-				    NavSchema = Source{[Schema = "SALESDEMO"]}[Data],
-				    NavView = NavSchema{[Name = "VW_DIM_CUSTOMER"]}[Data],
+				    NavView = Source{[Schema = "SALESDEMO"]}[Data]{[Name = "VW_DIM_CUSTOMER"]}[Data],
 				    KeepCols = Table.SelectColumns(NavView, {"TERRITORY_ID", "TERRITORY_CODE", "TERRITORY_NAME", "REGION_NAME"}),
-				    DistinctRows = Table.Distinct(KeepCols, {"TERRITORY_ID"}),
+				    FilterNulls = Table.SelectRows(KeepCols, each [TERRITORY_ID] <> null),
+				    DistinctRows = Table.Distinct(FilterNulls),
 				    Typed = Table.TransformColumnTypes(DistinctRows, {
 				        {"TERRITORY_ID", Int64.Type},
 				        {"TERRITORY_CODE", type text},
 				        {"TERRITORY_NAME", type text},
 				        {"REGION_NAME", type text}
-				    }),
-				    Sorted = Table.Sort(Typed, {{"TERRITORY_ID", Order.Ascending}})
+				    })
 				in
-				    Sorted
+				    Typed
 
 	annotation PBI_ResultType = Table
 
