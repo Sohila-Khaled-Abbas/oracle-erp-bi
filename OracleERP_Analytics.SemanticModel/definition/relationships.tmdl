@@ -1,0 +1,24 @@
+relationship 4169ef43-cc5f-2921-629d-a8f7b4b6aac0
+	fromColumn: VW_FACT_SALES.ORDER_DATE
+	toColumn: DimDate.Date
+
+relationship c49f59b3-1537-1576-97f9-fd011f3dc204
+	fromColumn: VW_INVENTORY_POSITION.SNAPSHOT_DATE
+	toColumn: DimDate.Date
+
+relationship 481cfb2b-2b7d-852f-e04f-7366b31ece85
+	fromColumn: VW_FACT_SALES.TERRITORY_ID
+	toColumn: DimTerritory.TERRITORY_ID
+
+relationship 44ef6a1b-cd67-b6a8-5f82-a2310787af39
+	fromColumn: VW_FACT_SALES.CUSTOMER_ID
+	toColumn: VW_DIM_CUSTOMER.CUSTOMER_ID
+
+relationship 9bfd83f4-2531-a231-07c4-2de37dfdd6ec
+	fromColumn: VW_FACT_SALES.PRODUCT_ID
+	toColumn: VW_DIM_PRODUCT.PRODUCT_ID
+
+relationship 5ab3e53e-ec85-222f-6165-e3607acd7a4f
+	fromColumn: VW_INVENTORY_POSITION.PRODUCT_ID
+	toColumn: VW_DIM_PRODUCT.PRODUCT_ID
+

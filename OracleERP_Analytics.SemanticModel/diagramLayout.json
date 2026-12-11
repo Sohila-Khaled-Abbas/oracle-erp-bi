@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 375.80714670464124
+          },
+          "nodeIndex": "VW_DIM_CUSTOMER",
+          "nodeLineageTag": "f08d056c-1601-46de-9719-4d982d6bc35a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.38904589056961,
+            "y": 322.89448005323959
+          },
+          "nodeIndex": "VW_DIM_PRODUCT",
+          "nodeLineageTag": "25a019b4-d458-42a4-8c5e-8d7d30cd92ca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.19274526089384,
+            "y": 159.73307953168739
+          },
+          "nodeIndex": "VW_FACT_SALES",
+          "nodeLineageTag": "e962c51a-0cbd-4c22-8f6a-4f2471f12221",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 936.77259353746081,
+            "y": 206.79604526638934
+          },
+          "nodeIndex": "VW_INVENTORY_POSITION",
+          "nodeLineageTag": "9342ac2c-82c4-466e-a188-f792524db399",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 652.60979315790451,
+            "y": 0.66864337574395449
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "1d01e1cc-be2c-46b2-b49f-ba2d0b58ec59",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.010224893263114,
+            "y": -50
+          },
+          "nodeIndex": "DimTerritory",
+          "nodeLineageTag": "2cd9fd65-a83a-42a8-8bd3-ad3ef059e966",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 70.716185706007323,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

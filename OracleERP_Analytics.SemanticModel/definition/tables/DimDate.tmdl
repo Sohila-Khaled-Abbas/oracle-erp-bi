@@ -1,0 +1,123 @@
+table DimDate
+	lineageTag: 1d01e1cc-be2c-46b2-b49f-ba2d0b58ec59
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 41bfd19e-afaf-429d-82ac-abd9aefac732
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8173aa7a-b096-4e7c-8328-695f95eebc9e
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f6c0288-7da8-4c2e-be28-3350874f3ab9
+		summarizeBy: sum
+		sourceColumn: QuarterNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 27086f4a-d78b-451f-b53a-6115fb003d41
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 3746b43e-bb41-4e81-a325-59df201f72a1
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: 0db5ce68-9d0b-4f77-be8d-d58cdbd343f8
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth
+		dataType: string
+		lineageTag: 9e766525-174f-4f57-9c42-5b82f1d0e3fe
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: YearMonthSort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthSort
+		dataType: int64
+		formatString: 0
+		lineageTag: e2b3e205-e852-4a50-800a-c5156623ba97
+		summarizeBy: sum
+		sourceColumn: YearMonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = m
+		mode: import
+		queryGroup: 02_Dimensions
+		source =
+				let
+				    MinDate = Date.StartOfYear(
+				        Date.From(
+				            List.Min({
+				                List.Min(VW_FACT_SALES[ORDER_DATE]),
+				                List.Min(VW_INVENTORY_POSITION[SNAPSHOT_DATE])
+				            })
+				        )
+				    ),
+				    MaxDate = Date.EndOfYear(
+				        Date.From(
+				            List.Max({
+				                List.Max(VW_FACT_SALES[ORDER_DATE]),
+				                List.Max(VW_INVENTORY_POSITION[SNAPSHOT_DATE])
+				            })
+				        )
+				    ),
+				    DayCount = Duration.Days(MaxDate - MinDate) + 1,
+				    DateList = List.Dates(MinDate, DayCount, #duration(1, 0, 0, 0)),
+				    ToTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    TypedDate = Table.TransformColumnTypes(ToTable, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQuarterNum = Table.AddColumn(AddYear, "QuarterNumber", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQuarter = Table.AddColumn(AddQuarterNum, "Quarter", each "Q" & Text.From([QuarterNumber]), type text),
+				    AddMonthNum = Table.AddColumn(AddQuarter, "MonthNumber", each Date.Month([Date]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNum, "MonthName", each Date.ToText([Date], "MMM"), type text),
+				    AddYearMonth = Table.AddColumn(AddMonthName, "YearMonth", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYearMonthSort = Table.AddColumn(AddYearMonth, "YearMonthSort", each [Year] * 100 + [MonthNumber], Int64.Type)
+				in
+				    AddYearMonthSort
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,116 @@
+table VW_DIM_PRODUCT
+	lineageTag: 25a019b4-d458-42a4-8c5e-8d7d30cd92ca
+
+	column PRODUCT_ID
+		dataType: double
+		lineageTag: 58539a1a-a16b-4b3c-bfe5-b8362ddcc778
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SKU
+		dataType: string
+		lineageTag: 9842e076-05d1-4eeb-a2e8-9edc5e73ae21
+		summarizeBy: none
+		sourceColumn: SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column PRODUCT_NAME
+		dataType: string
+		lineageTag: cb2763fb-aa91-45c8-b492-91015590a510
+		summarizeBy: none
+		sourceColumn: PRODUCT_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY
+		dataType: string
+		lineageTag: 5fe80eb3-41ff-4805-90ff-523d48e1d19e
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUB_CATEGORY
+		dataType: string
+		lineageTag: 705f7cc3-cf01-4a40-885c-9dffe25df48e
+		summarizeBy: none
+		sourceColumn: SUB_CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	column UNIT_COST
+		dataType: double
+		lineageTag: 08bf8df9-b644-4357-b640-b01304e719a3
+		summarizeBy: sum
+		sourceColumn: UNIT_COST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UNIT_PRICE
+		dataType: double
+		lineageTag: ff47b7d8-9b31-4a6f-93a0-e0fea98ec589
+		summarizeBy: sum
+		sourceColumn: UNIT_PRICE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LIST_MARGIN_PCT
+		dataType: double
+		lineageTag: 517f12d8-1b14-4752-8bbe-068697fadbe5
+		summarizeBy: sum
+		sourceColumn: LIST_MARGIN_PCT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REORDER_POINT
+		dataType: double
+		lineageTag: 77819544-350c-4511-99cd-37ac00db7a02
+		summarizeBy: sum
+		sourceColumn: REORDER_POINT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LEAD_TIME_DAYS
+		dataType: double
+		lineageTag: 0dcc6ada-2e10-49fb-b377-97f606627c80
+		summarizeBy: sum
+		sourceColumn: LEAD_TIME_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_ACTIVE
+		dataType: string
+		lineageTag: c12d1953-643c-4041-a207-13f3aec5a28f
+		summarizeBy: none
+		sourceColumn: IS_ACTIVE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition VW_DIM_PRODUCT = m
+		mode: import
+		queryGroup: 01_Views
+		source =
+				let
+				  Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
+				  #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "VW_DIM_PRODUCT"]}[Data]
+				in
+				  #"Navigation 2"
+
+	annotation PBI_ResultType = Table
+

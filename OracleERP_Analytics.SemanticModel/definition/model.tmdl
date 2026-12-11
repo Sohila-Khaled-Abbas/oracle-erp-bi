@@ -1,0 +1,36 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-001
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 01_Views
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 00_Parameters
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 02_Dimensions
+
+	annotation PBI_QueryGroupOrder = 2
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["pOracleServer","VW_DIM_CUSTOMER","VW_DIM_PRODUCT","VW_FACT_SALES","VW_INVENTORY_POSITION","DimDate","DimTerritory"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table VW_DIM_CUSTOMER
+ref table VW_DIM_PRODUCT
+ref table VW_FACT_SALES
+ref table VW_INVENTORY_POSITION
+ref table DimDate
+ref table DimTerritory
+
+ref cultureInfo en-US
+

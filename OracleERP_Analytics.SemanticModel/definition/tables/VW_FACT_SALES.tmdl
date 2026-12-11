@@ -1,0 +1,190 @@
+table VW_FACT_SALES
+	lineageTag: e962c51a-0cbd-4c22-8f6a-4f2471f12221
+
+	column ORDER_LINE_ID
+		dataType: double
+		lineageTag: 4c4de42f-5bf1-4731-97e3-af7a2fd63291
+		summarizeBy: count
+		sourceColumn: ORDER_LINE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ORDER_ID
+		dataType: double
+		lineageTag: fdf7a258-9a2b-4b51-8fb7-4f49370d5e4f
+		summarizeBy: count
+		sourceColumn: ORDER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ORDER_NUMBER
+		dataType: string
+		lineageTag: 8c6a2f3f-4580-411c-ae71-aa8e31fcca54
+		summarizeBy: none
+		sourceColumn: ORDER_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+	column LINE_NUMBER
+		dataType: double
+		lineageTag: 1fbf5126-25f2-476d-9379-58780ece1d56
+		summarizeBy: sum
+		sourceColumn: LINE_NUMBER
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ORDER_DATE
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 687229bb-5ab8-425a-9a49-bf0ab1405e97
+		summarizeBy: none
+		sourceColumn: ORDER_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+	column SHIP_DATE
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fbdfadbc-8aee-42a4-8ffa-07ee718f854b
+		summarizeBy: none
+		sourceColumn: SHIP_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORDER_STATUS
+		dataType: string
+		lineageTag: 349285e4-1969-4d3e-8455-66bf43dfebc3
+		summarizeBy: none
+		sourceColumn: ORDER_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column CUSTOMER_ID
+		dataType: double
+		lineageTag: b92a42aa-c759-4be9-aea2-11081a9668fa
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TERRITORY_ID
+		dataType: double
+		lineageTag: a68db572-0a67-4885-b44c-e88d8cd06f0b
+		summarizeBy: none
+		sourceColumn: TERRITORY_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PRODUCT_ID
+		dataType: double
+		lineageTag: 17d31b58-387b-4f5f-8640-722e32c909a7
+		summarizeBy: none
+		sourceColumn: PRODUCT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column QUANTITY
+		dataType: double
+		lineageTag: cb787e2d-4138-41a9-ab32-2ba7136d79b0
+		summarizeBy: sum
+		sourceColumn: QUANTITY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UNIT_PRICE
+		dataType: double
+		lineageTag: 7fd1b820-79e6-44e4-a4cd-083062ed2417
+		summarizeBy: sum
+		sourceColumn: UNIT_PRICE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DISCOUNT_PCT
+		dataType: double
+		lineageTag: 74fef3df-0817-441d-98b2-0530109dee00
+		summarizeBy: sum
+		sourceColumn: DISCOUNT_PCT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UNIT_COST
+		dataType: double
+		lineageTag: fdd5cddf-64ab-40ac-b441-b5df9232d689
+		summarizeBy: sum
+		sourceColumn: UNIT_COST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GROSS_REVENUE
+		dataType: double
+		lineageTag: 7e6b7ae7-1229-4d9a-882b-669029b1f1dc
+		summarizeBy: sum
+		sourceColumn: GROSS_REVENUE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NET_REVENUE
+		dataType: double
+		lineageTag: 46bb58e3-083d-43f9-9e10-9f1328bdcb7f
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_COST
+		dataType: double
+		lineageTag: e0570c6c-3653-4a80-9482-6b3fc84c65d5
+		summarizeBy: sum
+		sourceColumn: TOTAL_COST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GROSS_PROFIT
+		dataType: double
+		lineageTag: 00a852f5-e244-49a3-9ee3-e337f76b951e
+		summarizeBy: sum
+		sourceColumn: GROSS_PROFIT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition VW_FACT_SALES = m
+		mode: import
+		queryGroup: 01_Views
+		source =
+				let
+				  Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
+				  #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "VW_FACT_SALES"]}[Data]
+				in
+				  #"Navigation 2"
+
+	annotation PBI_ResultType = Table
+

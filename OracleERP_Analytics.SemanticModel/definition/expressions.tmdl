@@ -1,0 +1,10 @@
+expression pOracleServer =
+		let
+		    Source = "//localhost:21521/FREEPDB1" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+		in
+		    Source
+	lineageTag: 84196b31-2e0e-43c0-a84d-b5818f353694
+	queryGroup: 00_Parameters
+
+	annotation PBI_ResultType = Text
+

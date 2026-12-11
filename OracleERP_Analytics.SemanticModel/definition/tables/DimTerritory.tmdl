@@ -1,0 +1,51 @@
+table DimTerritory
+	lineageTag: 2cd9fd65-a83a-42a8-8bd3-ad3ef059e966
+
+	column TERRITORY_ID
+		dataType: double
+		lineageTag: 422febe6-1610-4346-a44e-f6737c6a9226
+		summarizeBy: none
+		sourceColumn: TERRITORY_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TERRITORY_CODE
+		dataType: string
+		lineageTag: 8af0d5e2-b70b-4d61-879c-28e0d8f7ceb1
+		summarizeBy: none
+		sourceColumn: TERRITORY_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column TERRITORY_NAME
+		dataType: string
+		lineageTag: 1ae81c66-9107-4023-b8d4-cd7675c1b835
+		summarizeBy: none
+		sourceColumn: TERRITORY_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION_NAME
+		dataType: string
+		lineageTag: a9322dda-e83b-4d57-b469-7a062491d8b4
+		summarizeBy: none
+		sourceColumn: REGION_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimTerritory = m
+		mode: import
+		queryGroup: 02_Dimensions
+		source =
+				let
+				    Source = VW_DIM_CUSTOMER,
+				    KeepCols = Table.SelectColumns(Source, {"TERRITORY_ID", "TERRITORY_CODE", "TERRITORY_NAME", "REGION_NAME"}),
+				    DistinctRows = Table.Distinct(KeepCols, {"TERRITORY_ID"}),
+				    Sorted = Table.Sort(DistinctRows, {{"TERRITORY_ID", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

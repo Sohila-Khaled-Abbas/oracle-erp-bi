@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "OracleERP_Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1d0ccc6f-be47-4ec7-a389-33017aa983f6"
+  }
+}
