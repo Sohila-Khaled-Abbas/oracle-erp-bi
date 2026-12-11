@@ -1,14 +1,27 @@
 ﻿SET DEFINE OFF;
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK;
 
--- 1. Index foreign keys and filter columns on base tables (Oracle does not auto-index FKs)
-CREATE INDEX idx_customers_territory   ON customers(territory_id);
-CREATE INDEX idx_orders_customer       ON orders(customer_id);
-CREATE INDEX idx_orders_territory      ON orders(territory_id);
-CREATE INDEX idx_orders_date_status    ON orders(order_date, order_status);
-CREATE INDEX idx_order_lines_order     ON order_lines(order_id);
-CREATE INDEX idx_order_lines_product   ON order_lines(product_id);
-CREATE INDEX idx_inventory_prod_date   ON inventory(product_id, snapshot_date);
+-- 1. Idempotently index foreign keys and filter columns on base tables (Oracle does not auto-index FKs)
+DECLARE
+  PROCEDURE ensure_index(p_ddl VARCHAR2) IS
+  BEGIN
+    EXECUTE IMMEDIATE p_ddl;
+  EXCEPTION
+    WHEN OTHERS THEN
+      IF SQLCODE != -955 THEN
+        RAISE;
+      END IF;
+  END;
+BEGIN
+  ensure_index('CREATE INDEX idx_customers_territory ON customers(territory_id)');
+  ensure_index('CREATE INDEX idx_orders_customer     ON orders(customer_id)');
+  ensure_index('CREATE INDEX idx_orders_territory    ON orders(territory_id)');
+  ensure_index('CREATE INDEX idx_orders_date_status  ON orders(order_date, order_status)');
+  ensure_index('CREATE INDEX idx_order_lines_order   ON order_lines(order_id)');
+  ensure_index('CREATE INDEX idx_order_lines_product ON order_lines(product_id)');
+  ensure_index('CREATE INDEX idx_inventory_prod_date ON inventory(product_id, snapshot_date)');
+END;
+/
 
 BEGIN
   DBMS_STATS.GATHER_SCHEMA_STATS(ownname => 'SALESDEMO');
