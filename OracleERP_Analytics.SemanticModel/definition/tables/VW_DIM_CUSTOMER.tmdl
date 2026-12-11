@@ -2,10 +2,13 @@ table VW_DIM_CUSTOMER
 	lineageTag: f08d056c-1601-46de-9719-4d982d6bc35a
 
 	column CUSTOMER_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: 4f6a1924-7915-4eda-90c5-bb1950990ecb
 		summarizeBy: none
 		sourceColumn: CUSTOMER_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -35,40 +38,6 @@ table VW_DIM_CUSTOMER
 
 		annotation SummarizationSetBy = Automatic
 
-	column TERRITORY_ID
-		dataType: double
-		lineageTag: da627c44-1fc7-44e9-84f8-7c3610cf205f
-		summarizeBy: none
-		sourceColumn: TERRITORY_ID
-
-		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	column TERRITORY_CODE
-		dataType: string
-		lineageTag: 58bb70ff-64db-4fab-9a97-d6f6bf0a9607
-		summarizeBy: none
-		sourceColumn: TERRITORY_CODE
-
-		annotation SummarizationSetBy = Automatic
-
-	column TERRITORY_NAME
-		dataType: string
-		lineageTag: 330445d1-1faf-4c8b-b662-41d20e29bda9
-		summarizeBy: none
-		sourceColumn: TERRITORY_NAME
-
-		annotation SummarizationSetBy = Automatic
-
-	column REGION_NAME
-		dataType: string
-		lineageTag: 182ba612-fa9e-41c3-b713-7112b090cbbd
-		summarizeBy: none
-		sourceColumn: REGION_NAME
-
-		annotation SummarizationSetBy = Automatic
-
 	column CITY
 		dataType: string
 		lineageTag: 6f3b7b95-b050-435f-9dd3-09fec85e7f73
@@ -78,7 +47,7 @@ table VW_DIM_CUSTOMER
 		annotation SummarizationSetBy = Automatic
 
 	column CREDIT_LIMIT
-		dataType: double
+		dataType: decimal
 		lineageTag: 5259bef4-739a-4962-aad8-c1272e43fced
 		summarizeBy: none
 		sourceColumn: CREDIT_LIMIT
@@ -89,23 +58,35 @@ table VW_DIM_CUSTOMER
 
 	column ACCOUNT_OPENED_DATE
 		dataType: dateTime
-		formatString: General Date
+		formatString: Long Date
 		lineageTag: 7a449bf1-0b66-4165-80a0-95d5708c6947
 		summarizeBy: none
 		sourceColumn: ACCOUNT_OPENED_DATE
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition VW_DIM_CUSTOMER = m
 		mode: import
 		queryGroup: 01_Views
 		source =
 				let
-				  Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
-				  #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
-				  #"Navigation 2" = #"Navigation 1"{[Name = "VW_DIM_CUSTOMER"]}[Data]
+				    Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
+				    #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
+				    #"Navigation 2" = #"Navigation 1"{[Name = "VW_DIM_CUSTOMER"]}[Data],
+				    RemovedRedundantCols = Table.RemoveColumns(#"Navigation 2", {"TERRITORY_ID", "TERRITORY_CODE", "TERRITORY_NAME", "REGION_NAME"}),
+				    Typed = Table.TransformColumnTypes(RemovedRedundantCols, {
+				        {"CUSTOMER_ID", Int64.Type},
+				        {"CUSTOMER_CODE", type text},
+				        {"CUSTOMER_NAME", type text},
+				        {"SEGMENT", type text},
+				        {"CITY", type text},
+				        {"CREDIT_LIMIT", Currency.Type},
+				        {"ACCOUNT_OPENED_DATE", type date}
+				    })
 				in
-				  #"Navigation 2"
+				    Typed
 
 	annotation PBI_ResultType = Table
 

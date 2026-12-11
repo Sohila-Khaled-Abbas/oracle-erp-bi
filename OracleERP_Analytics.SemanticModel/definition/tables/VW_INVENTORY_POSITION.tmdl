@@ -2,10 +2,13 @@ table VW_INVENTORY_POSITION
 	lineageTag: 9342ac2c-82c4-466e-a188-f792524db399
 
 	column INVENTORY_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: dfdb98a0-5621-41e6-b348-0f8f230a46d0
 		summarizeBy: count
 		sourceColumn: INVENTORY_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -13,49 +16,30 @@ table VW_INVENTORY_POSITION
 
 	column SNAPSHOT_DATE
 		dataType: dateTime
-		formatString: General Date
+		formatString: Long Date
 		lineageTag: 07475003-f40b-4c8a-a435-0cb4433ff6e8
 		summarizeBy: none
 		sourceColumn: SNAPSHOT_DATE
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column PRODUCT_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: 4df1f3f8-9545-477d-9a78-13baf1e3452b
 		summarizeBy: none
 		sourceColumn: PRODUCT_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	column SKU
-		dataType: string
-		lineageTag: 35ef7b4d-4471-4ab4-a290-8812f1733c8a
-		summarizeBy: none
-		sourceColumn: SKU
-
-		annotation SummarizationSetBy = Automatic
-
-	column PRODUCT_NAME
-		dataType: string
-		lineageTag: 10b25c54-0199-4c51-a914-0b0683a5e9b1
-		summarizeBy: none
-		sourceColumn: PRODUCT_NAME
-
-		annotation SummarizationSetBy = Automatic
-
-	column CATEGORY
-		dataType: string
-		lineageTag: c0899d95-f977-4e8f-a11b-6c249775f19f
-		summarizeBy: none
-		sourceColumn: CATEGORY
-
-		annotation SummarizationSetBy = Automatic
-
 	column ON_HAND_QTY
-		dataType: double
+		dataType: int64
 		lineageTag: 129f1f6a-a60b-43db-a1af-fbf7b57566e4
 		summarizeBy: sum
 		sourceColumn: ON_HAND_QTY
@@ -65,7 +49,7 @@ table VW_INVENTORY_POSITION
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column RESERVED_QTY
-		dataType: double
+		dataType: int64
 		lineageTag: d248882a-ec87-44fe-a746-2ea8fb5f5dcf
 		summarizeBy: sum
 		sourceColumn: RESERVED_QTY
@@ -75,7 +59,7 @@ table VW_INVENTORY_POSITION
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column AVAILABLE_QTY
-		dataType: double
+		dataType: int64
 		lineageTag: d159bb20-f69d-49e4-a421-978e8695acc4
 		summarizeBy: sum
 		sourceColumn: AVAILABLE_QTY
@@ -85,7 +69,7 @@ table VW_INVENTORY_POSITION
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column ON_ORDER_QTY
-		dataType: double
+		dataType: int64
 		lineageTag: a8c955fd-76b8-4b77-a6be-36e71186ebcc
 		summarizeBy: sum
 		sourceColumn: ON_ORDER_QTY
@@ -95,7 +79,7 @@ table VW_INVENTORY_POSITION
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column UNIT_COST
-		dataType: double
+		dataType: decimal
 		lineageTag: 930baa50-336c-4677-9220-bd3b409d5779
 		summarizeBy: sum
 		sourceColumn: UNIT_COST
@@ -105,17 +89,20 @@ table VW_INVENTORY_POSITION
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column INVENTORY_VALUE
-		dataType: double
+		dataType: decimal
+		isHidden
 		lineageTag: 70636d6d-1694-4f75-b1cb-804e91883bb9
 		summarizeBy: sum
 		sourceColumn: INVENTORY_VALUE
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column REORDER_POINT
-		dataType: double
+		dataType: int64
 		lineageTag: 28ac4a0b-90d7-4f11-b17a-29b3882a1173
 		summarizeBy: sum
 		sourceColumn: REORDER_POINT
@@ -125,17 +112,20 @@ table VW_INVENTORY_POSITION
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column BELOW_REORDER_FLAG
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: f3f9da7f-b803-49b9-bf36-da4a85da6866
 		summarizeBy: sum
 		sourceColumn: BELOW_REORDER_FLAG
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column TRAILING_60D_UNITS
-		dataType: double
+		dataType: int64
 		lineageTag: 42733ca6-62b4-4e8a-8aae-0a73b58f13e1
 		summarizeBy: sum
 		sourceColumn: TRAILING_60D_UNITS
@@ -177,11 +167,29 @@ table VW_INVENTORY_POSITION
 		queryGroup: 01_Views
 		source =
 				let
-				  Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
-				  #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
-				  #"Navigation 2" = #"Navigation 1"{[Name = "VW_INVENTORY_POSITION"]}[Data]
+				    Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
+				    #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
+				    #"Navigation 2" = #"Navigation 1"{[Name = "VW_INVENTORY_POSITION"]}[Data],
+				    RemovedRedundantCols = Table.RemoveColumns(#"Navigation 2", {"SKU", "PRODUCT_NAME", "CATEGORY"}),
+				    Typed = Table.TransformColumnTypes(RemovedRedundantCols, {
+				        {"INVENTORY_ID", Int64.Type},
+				        {"SNAPSHOT_DATE", type date},
+				        {"PRODUCT_ID", Int64.Type},
+				        {"ON_HAND_QTY", Int64.Type},
+				        {"RESERVED_QTY", Int64.Type},
+				        {"AVAILABLE_QTY", Int64.Type},
+				        {"ON_ORDER_QTY", Int64.Type},
+				        {"UNIT_COST", Currency.Type},
+				        {"INVENTORY_VALUE", Currency.Type},
+				        {"REORDER_POINT", Int64.Type},
+				        {"BELOW_REORDER_FLAG", Int64.Type},
+				        {"TRAILING_60D_UNITS", Int64.Type},
+				        {"AVG_DAILY_USAGE", type number},
+				        {"DAYS_OF_COVER", type number},
+				        {"IS_LATEST_SNAPSHOT", type text}
+				    })
 				in
-				  #"Navigation 2"
+				    Typed
 
 	annotation PBI_ResultType = Table
 

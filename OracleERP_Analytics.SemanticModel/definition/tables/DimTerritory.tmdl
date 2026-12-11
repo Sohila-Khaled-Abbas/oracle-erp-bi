@@ -2,7 +2,7 @@ table DimTerritory
 	lineageTag: 2cd9fd65-a83a-42a8-8bd3-ad3ef059e966
 
 	column TERRITORY_ID
-		dataType: double
+		dataType: int64
 		lineageTag: 422febe6-1610-4346-a44e-f6737c6a9226
 		summarizeBy: none
 		sourceColumn: TERRITORY_ID
@@ -13,9 +13,12 @@ table DimTerritory
 
 	column TERRITORY_CODE
 		dataType: string
+		isHidden
 		lineageTag: 8af0d5e2-b70b-4d61-879c-28e0d8f7ceb1
 		summarizeBy: none
 		sourceColumn: TERRITORY_CODE
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -40,10 +43,18 @@ table DimTerritory
 		queryGroup: 02_Dimensions
 		source =
 				let
-				    Source = VW_DIM_CUSTOMER,
-				    KeepCols = Table.SelectColumns(Source, {"TERRITORY_ID", "TERRITORY_CODE", "TERRITORY_NAME", "REGION_NAME"}),
+				    Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
+				    NavSchema = Source{[Schema = "SALESDEMO"]}[Data],
+				    NavView = NavSchema{[Name = "VW_DIM_CUSTOMER"]}[Data],
+				    KeepCols = Table.SelectColumns(NavView, {"TERRITORY_ID", "TERRITORY_CODE", "TERRITORY_NAME", "REGION_NAME"}),
 				    DistinctRows = Table.Distinct(KeepCols, {"TERRITORY_ID"}),
-				    Sorted = Table.Sort(DistinctRows, {{"TERRITORY_ID", Order.Ascending}})
+				    Typed = Table.TransformColumnTypes(DistinctRows, {
+				        {"TERRITORY_ID", Int64.Type},
+				        {"TERRITORY_CODE", type text},
+				        {"TERRITORY_NAME", type text},
+				        {"REGION_NAME", type text}
+				    }),
+				    Sorted = Table.Sort(Typed, {{"TERRITORY_ID", Order.Ascending}})
 				in
 				    Sorted
 

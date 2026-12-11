@@ -2,20 +2,26 @@ table VW_FACT_SALES
 	lineageTag: e962c51a-0cbd-4c22-8f6a-4f2471f12221
 
 	column ORDER_LINE_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: 4c4de42f-5bf1-4731-97e3-af7a2fd63291
 		summarizeBy: count
 		sourceColumn: ORDER_LINE_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column ORDER_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: fdf7a258-9a2b-4b51-8fb7-4f49370d5e4f
 		summarizeBy: count
 		sourceColumn: ORDER_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -30,7 +36,7 @@ table VW_FACT_SALES
 		annotation SummarizationSetBy = Automatic
 
 	column LINE_NUMBER
-		dataType: double
+		dataType: int64
 		lineageTag: 1fbf5126-25f2-476d-9379-58780ece1d56
 		summarizeBy: sum
 		sourceColumn: LINE_NUMBER
@@ -41,21 +47,25 @@ table VW_FACT_SALES
 
 	column ORDER_DATE
 		dataType: dateTime
-		formatString: General Date
+		formatString: Long Date
 		lineageTag: 687229bb-5ab8-425a-9a49-bf0ab1405e97
 		summarizeBy: none
 		sourceColumn: ORDER_DATE
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column SHIP_DATE
 		dataType: dateTime
-		formatString: General Date
+		formatString: Long Date
 		lineageTag: fbdfadbc-8aee-42a4-8ffa-07ee718f854b
 		summarizeBy: none
 		sourceColumn: SHIP_DATE
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column ORDER_STATUS
 		dataType: string
@@ -66,47 +76,59 @@ table VW_FACT_SALES
 		annotation SummarizationSetBy = Automatic
 
 	column CUSTOMER_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: b92a42aa-c759-4be9-aea2-11081a9668fa
 		summarizeBy: none
 		sourceColumn: CUSTOMER_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column TERRITORY_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: a68db572-0a67-4885-b44c-e88d8cd06f0b
 		summarizeBy: none
 		sourceColumn: TERRITORY_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column PRODUCT_ID
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: 17d31b58-387b-4f5f-8640-722e32c909a7
 		summarizeBy: none
 		sourceColumn: PRODUCT_ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column QUANTITY
-		dataType: double
+		dataType: int64
+		isHidden
 		lineageTag: cb787e2d-4138-41a9-ab32-2ba7136d79b0
 		summarizeBy: sum
 		sourceColumn: QUANTITY
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column UNIT_PRICE
-		dataType: double
+		dataType: decimal
 		lineageTag: 7fd1b820-79e6-44e4-a4cd-083062ed2417
 		summarizeBy: sum
 		sourceColumn: UNIT_PRICE
@@ -126,7 +148,7 @@ table VW_FACT_SALES
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column UNIT_COST
-		dataType: double
+		dataType: decimal
 		lineageTag: fdd5cddf-64ab-40ac-b441-b5df9232d689
 		summarizeBy: sum
 		sourceColumn: UNIT_COST
@@ -136,40 +158,52 @@ table VW_FACT_SALES
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column GROSS_REVENUE
-		dataType: double
+		dataType: decimal
+		isHidden
 		lineageTag: 7e6b7ae7-1229-4d9a-882b-669029b1f1dc
 		summarizeBy: sum
 		sourceColumn: GROSS_REVENUE
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column NET_REVENUE
-		dataType: double
+		dataType: decimal
+		isHidden
 		lineageTag: 46bb58e3-083d-43f9-9e10-9f1328bdcb7f
 		summarizeBy: sum
 		sourceColumn: NET_REVENUE
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column TOTAL_COST
-		dataType: double
+		dataType: decimal
+		isHidden
 		lineageTag: e0570c6c-3653-4a80-9482-6b3fc84c65d5
 		summarizeBy: sum
 		sourceColumn: TOTAL_COST
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column GROSS_PROFIT
-		dataType: double
+		dataType: decimal
+		isHidden
 		lineageTag: 00a852f5-e244-49a3-9ee3-e337f76b951e
 		summarizeBy: sum
 		sourceColumn: GROSS_PROFIT
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -180,11 +214,31 @@ table VW_FACT_SALES
 		queryGroup: 01_Views
 		source =
 				let
-				  Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
-				  #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
-				  #"Navigation 2" = #"Navigation 1"{[Name = "VW_FACT_SALES"]}[Data]
+				    Source = Oracle.Database(pOracleServer, [HierarchicalNavigation=true]),
+				    #"Navigation 1" = Source{[Schema = "SALESDEMO"]}[Data],
+				    #"Navigation 2" = #"Navigation 1"{[Name = "VW_FACT_SALES"]}[Data],
+				    Typed = Table.TransformColumnTypes(#"Navigation 2", {
+				        {"ORDER_LINE_ID", Int64.Type},
+				        {"ORDER_ID", Int64.Type},
+				        {"ORDER_NUMBER", type text},
+				        {"LINE_NUMBER", Int64.Type},
+				        {"ORDER_DATE", type date},
+				        {"SHIP_DATE", type date},
+				        {"ORDER_STATUS", type text},
+				        {"CUSTOMER_ID", Int64.Type},
+				        {"TERRITORY_ID", Int64.Type},
+				        {"PRODUCT_ID", Int64.Type},
+				        {"QUANTITY", Int64.Type},
+				        {"UNIT_PRICE", Currency.Type},
+				        {"DISCOUNT_PCT", type number},
+				        {"UNIT_COST", Currency.Type},
+				        {"GROSS_REVENUE", Currency.Type},
+				        {"NET_REVENUE", Currency.Type},
+				        {"TOTAL_COST", Currency.Type},
+				        {"GROSS_PROFIT", Currency.Type}
+				    })
 				in
-				  #"Navigation 2"
+				    Typed
 
 	annotation PBI_ResultType = Table
 

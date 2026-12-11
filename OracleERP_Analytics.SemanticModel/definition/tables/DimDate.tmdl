@@ -46,10 +46,13 @@ table DimDate
 
 	column MonthNumber
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 3746b43e-bb41-4e81-a325-59df201f72a1
 		summarizeBy: sum
 		sourceColumn: MonthNumber
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -77,10 +80,13 @@ table DimDate
 
 	column YearMonthSort
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: e2b3e205-e852-4a50-800a-c5156623ba97
 		summarizeBy: sum
 		sourceColumn: YearMonthSort
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
