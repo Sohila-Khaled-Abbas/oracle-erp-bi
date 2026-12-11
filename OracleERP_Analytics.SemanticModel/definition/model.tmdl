@@ -21,7 +21,7 @@ queryGroup 02_Dimensions
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["pOracleServer","VW_DIM_CUSTOMER","VW_DIM_PRODUCT","VW_FACT_SALES","VW_INVENTORY_POSITION","DimDate","DimTerritory"]
+annotation PBI_QueryOrder = ["pOracleServer","VW_DIM_CUSTOMER","VW_DIM_PRODUCT","VW_FACT_SALES","VW_INVENTORY_POSITION","DimDate","DimTerritory","_Measures"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -31,6 +31,7 @@ ref table VW_FACT_SALES
 ref table VW_INVENTORY_POSITION
 ref table DimDate
 ref table DimTerritory
+ref table _Measures
 
 ref cultureInfo en-US
 

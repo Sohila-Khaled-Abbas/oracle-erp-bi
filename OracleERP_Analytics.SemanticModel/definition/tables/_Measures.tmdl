@@ -1,0 +1,103 @@
+table _Measures
+	lineageTag: 3228567e-7157-46fc-9c21-0918477dcc72
+
+	measure Revenue = SUM(VW_FACT_SALES[NET_REVENUE])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 449da346-758e-4965-99ff-7ff09e9c6d60
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure COGS = SUM(VW_FACT_SALES[TOTAL_COST])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 18b9cae5-aeb2-4ba3-b849-e20eb6e76a1e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Gross Profit' = SUM(VW_FACT_SALES[GROSS_PROFIT])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 58b5ea50-5bb1-4050-8fa2-0e133449d126
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Units Sold' = SUM(VW_FACT_SALES[QUANTITY])
+		formatString: #,0
+		lineageTag: 3c34df9a-bc67-4996-bbab-440ed37fc67e
+
+	measure 'Snapshot Inventory Value' = SUM(VW_INVENTORY_POSITION[INVENTORY_VALUE])
+		formatString: #,0
+		lineageTag: fe05f284-bc02-4af0-918c-856da79c9236
+
+	measure 'Average Inventory' =
+			
+			AVERAGEX(
+			    VALUES(VW_INVENTORY_POSITION[SNAPSHOT_DATE]),
+			    [Snapshot Inventory Value]
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0c2c4562-36cd-4b93-ab70-e6ac0d42d9bd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Days of Cover' =
+			
+			VAR LatestSnap = MAX(VW_INVENTORY_POSITION[SNAPSHOT_DATE])
+			RETURN
+			    CALCULATE(
+			        AVERAGE(VW_INVENTORY_POSITION[DAYS_OF_COVER]),
+			        VW_INVENTORY_POSITION[SNAPSHOT_DATE] = LatestSnap
+			    )
+		formatString: 0
+		lineageTag: 4af26d17-9072-4922-83f5-a47df1a5a373
+
+	measure 'Gross Margin %' =
+			
+			DIVIDE([Gross Profit], [Revenue])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 7b2e6ac6-b5c1-4225-9832-a5da5a87b8af
+
+	measure 'YoY Revenue Growth' =
+			
+			VAR PriorYearRev = CALCULATE([Revenue], SAMEPERIODLASTYEAR(DimDate[Date]))
+			RETURN
+			    DIVIDE([Revenue] - PriorYearRev, PriorYearRev)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: b7db63ce-ccc3-42c7-8a4a-c9e0a8986507
+
+	measure 'Inventory Turnover' =
+			
+			DIVIDE([COGS], [Average Inventory])
+		formatString: 0.00
+		lineageTag: b46da7d4-c877-4ddc-815e-a194abd70a1c
+
+	measure 'Stockout Risk (SKUs)' =
+			
+			VAR LatestSnap = MAX(VW_INVENTORY_POSITION[SNAPSHOT_DATE])
+			RETURN
+			    CALCULATE(
+			        SUM(VW_INVENTORY_POSITION[BELOW_REORDER_FLAG]),
+			        VW_INVENTORY_POSITION[SNAPSHOT_DATE] = LatestSnap
+			    )
+		formatString: 0
+		lineageTag: df02b02e-9010-41e5-9196-23bc433bc160
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 77732f7b-3ac1-47da-a054-d023912953b9
+		summarizeBy: sum
+		sourceColumn: Placeholder
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Placeholder = _t]),
+				  #"Changed column type" = Table.TransformColumnTypes(Source, {{"Placeholder", Int64.Type}}, "en-US")
+				in
+				  #"Changed column type"
+
