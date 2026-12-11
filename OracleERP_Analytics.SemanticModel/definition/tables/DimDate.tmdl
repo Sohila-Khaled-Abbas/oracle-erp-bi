@@ -22,10 +22,10 @@ table DimDate
 		dataType: int64
 		formatString: 0
 		lineageTag: 8173aa7a-b096-4e7c-8328-695f95eebc9e
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Year
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column QuarterNumber
 		dataType: int64
